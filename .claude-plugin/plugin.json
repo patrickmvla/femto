@@ -1,0 +1,37 @@
+{
+  "name": "femto",
+  "description": "A layer over the host agent: Socratic probe + grader-gated emission for high-stakes work. Three layers (skill + MCP server + PreToolUse hook) deliver Gate 1 strong-with-transparency enforcement.",
+  "version": "0.1.0",
+  "author": {
+    "name": "femto contributors"
+  },
+  "homepage": "https://github.com/patrickmvla/femto",
+  "repository": "https://github.com/patrickmvla/femto",
+  "license": "MIT",
+  "userConfig": {
+    "solo_dev_port": {
+      "type": "number",
+      "title": "Solo-dev HTTP port",
+      "description": "Local port for the femto solo-dev view (http://127.0.0.1:<port>/me). On collision, the server tries +1..+9 then fails loud.",
+      "default": 4789,
+      "min": 1024,
+      "max": 65535
+    },
+    "session_retention_days": {
+      "type": "number",
+      "title": "Session retention (days)",
+      "description": "Days to keep .femto/session-<id>/ directories before the startup reaper deletes them. Floor 1 / ceiling 365.",
+      "default": 30,
+      "min": 1,
+      "max": 365
+    },
+    "probe_idle_timeout_minutes": {
+      "type": "number",
+      "title": "Probe idle timeout (minutes)",
+      "description": "Mark a session phase=failed (failure_reason=probe_idle_timeout) when no probe turn has been recorded for this many minutes.",
+      "default": 60,
+      "min": 5,
+      "max": 1440
+    }
+  }
+}

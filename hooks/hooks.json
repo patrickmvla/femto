@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh",
+        "timeout": 30
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/pre-tool-use.sh",
+        "timeout": 90
+      }
+    ],
+    "SessionEnd": [
+      {
+        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/session-end.sh",
+        "timeout": 30
+      }
+    ]
+  }
+}

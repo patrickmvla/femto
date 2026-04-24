@@ -1,0 +1,44 @@
+{
+  "id": "multi-tenancy",
+  "version": "0.2.0",
+  "measurement_version": 0,
+  "pack_schema": "^1.0.0",
+  "status": "alpha",
+  "kcs": ["row-level-security", "tenant-scoping"],
+  "required_for_gating": ["row-level-security"],
+  "threshold": 0.6,
+  "probe_config": {
+    "default_min_turns_per_kc": 2,
+    "per_kc_overrides": {}
+  },
+  "reads": [
+    {
+      "id": "schema",
+      "required": true,
+      "description": "Extract CREATE TABLE statements",
+      "mission": "Search the codebase for PostgreSQL CREATE TABLE statements; write findings to the specified output path.",
+      "model": "haiku",
+      "output_schema": {
+        "required_sections": ["Tables"],
+        "min_length_chars": 50,
+        "require_source_citations": true
+      }
+    },
+    {
+      "id": "rls-policies",
+      "required": true,
+      "description": "Extract RLS policies",
+      "mission": "Find CREATE POLICY statements; write each with its USING clause.",
+      "model": "haiku",
+      "output_schema": {}
+    },
+    {
+      "id": "error-logs",
+      "required": false,
+      "description": "Parse error logs if provided",
+      "mission": "If error logs were provided in problem context, parse and summarize.",
+      "model": "haiku",
+      "output_schema": {}
+    }
+  ]
+}

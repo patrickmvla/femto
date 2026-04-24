@@ -1,0 +1,184 @@
+---
+title: Quickstart
+description: Install femto and walk through one multi-tenancy session.
+---
+
+import Diagram from "../components/Diagram.astro";
+import InstallCommand from "../components/InstallCommand.astro";
+import { INSTALL_COMMANDS } from "../config.ts";
+import sessionSequence from "../assets/diagrams/session-sequence.svg";
+
+# Quickstart
+
+This page narrates a femto session against the reference `multi-tenancy`
+pack — what each actor does, what state lives on disk, and what the gate
+decision looks like at emit time.
+
+<div class="callout">
+  <span class="label">Session capture pending</span>
+
+  Real screenshots and a verbatim transcript ship with Tier 4, after the
+  first live calibration run. Until then this walkthrough describes the
+  flow against the contract — the steps are load-bearing; the framing
+  around them is not yet frozen.
+</div>
+
+## 1. Install
+
+<InstallCommand commands={INSTALL_COMMANDS} />
+
+`/plugin install` drops the plugin's MCP server declaration, hooks, and
+subagents into your Claude Code environment. Run the two commands above
+inside any Claude Code session — click the copy button and paste at the
+prompt.
+
+## 2. Opt the repo in
+
+Commit a `.femto/config.yaml` at the repo root listing the packs that apply:
+
+```
+packs:
+  - multi-tenancy
+```
+
+Per-repo opt-in is deliberate. The disconnection cost is social and
+process-visible — not a keyboard shortcut — so a pressured engineer cannot
+silently skip the gate.
+
+## 3. The session
+
+<Diagram
+  src={sessionSequence}
+  alt="Session sequence: Engineer → Main Opus → Reader → Probe (MCP) → Grader → Hook. Main Opus calls femto_start_session, Reader writes required reads, Probe loops until every required KC hits its turn minimum, Grader scores, Hook gates at emit time."
+  caption="One femto session, six actors, one gate"
+/>
+
+Six actors are involved in one session. Their boundaries are deliberate —
+the probe is not the grader; the grader is not the hook.
+
+<ol>
+  <li>
+    <strong>Engineer</strong> describes the problem (stack trace, prose,
+    logs). Normal Claude Code usage.
+  </li>
+  <li>
+    <strong>Main agent (Opus)</strong> recognises the domain, calls
+    <code class="mono">femto_start_session</code>. A new
+    <code class="mono">.femto/session-&lt;id&gt;/</code> directory is written
+    with an initial <code class="mono">state.json</code>.
+  </li>
+  <li>
+    <strong>Reader subagent (Haiku)</strong> writes the required reads
+    declared by the pack — for <code class="mono">multi-tenancy</code>
+    that's a schema sweep, an RLS-policy sweep, and a session-binding
+    sweep. Each output is a markdown file with inline source citations.
+  </li>
+  <li>
+    <strong>Probe (MCP server)</strong> loops over the required KCs.
+    Every turn the engineer specifies the fix at domain level; the server
+    records <code class="mono">kcs_touched</code> and turn count. The probe
+    continues asking even on correct answers until every required KC has
+    hit its turn minimum — the checklist, not the LLM's verdict, decides
+    when the probe ends.
+  </li>
+  <li>
+    <strong>Grader subagent (Opus, separate model/context)</strong> receives
+    the rendered probe log and the reads, scores each turn's correctness,
+    and writes <code class="mono">grader.md</code> with YAML frontmatter.
+    The grader never sees live dialogue state — only the serialized log.
+  </li>
+  <li>
+    <strong>PreToolUse hook</strong> fires before the next
+    <code class="mono">Edit</code> / <code class="mono">Write</code> /
+    <code class="mono">Bash</code>. It reads <code class="mono">grader.md</code>
+    from disk, checks per-required-KC mastery against the pack's threshold,
+    and either allows the tool call or blocks with a structured message
+    pointing at which KC fell short and how to retry.
+  </li>
+</ol>
+
+## 4. What blocked looks like
+
+The hook block message names the failing KC and the measured mastery, and
+it surfaces the three retry paths:
+
+- <code class="mono">/femto retry-reads</code> — re-dispatch the reader
+  subagent if a required read is missing or malformed.
+- <code class="mono">/femto retry-probe</code> — continue the Socratic
+  probe for the KC that fell short.
+- <code class="mono">/femto status</code> — show the current session's
+  phase, KC coverage, and grader verdicts.
+
+The block is deterministic — not an LLM decision. The agent cannot talk
+the hook into letting it through.
+
+## 5. What ships to disk
+
+Everything femto knows about a session lives at
+<code class="mono">.femto/session-&lt;id&gt;/</code>:
+
+<ul>
+  <li><code class="mono">state.json</code> — current phase, KC coverage, CC session binding.</li>
+  <li><code class="mono">reads/*.md</code> — reader subagent outputs with citations.</li>
+  <li><code class="mono">probe-log.md</code> — rendered turn log fed to the grader.</li>
+  <li><code class="mono">grader.md</code> — grader verdict with per-turn correctness and per-KC mastery.</li>
+  <li><code class="mono">events.jsonl</code> — OTel-aligned session lifecycle events.</li>
+</ul>
+
+<code class="mono">.femto/</code> is gitignored by the plugin's template.
+Sessions older than the configured retention window (default 30 days) are
+reaped automatically.
+
+## 6. Calibrating your own pack
+
+The harness that produces the published metrics is the same one any
+contributor runs locally. See <a href="/contributing">Contributing</a> for
+the pack layout, and the
+<a href="https://github.com/patrickmvla/femto/blob/main/docs/calibration.md">calibration doc</a>
+for the full run-flow, <code class="mono">claude setup-token</code> flow,
+and the three mandatory disclosure conditions.
+
+## 7. Adding your own pack (org-local)
+
+For compliance-grade or org-specific rules (HIPAA, PCI, SOC2, NIST SP800
+controls, internal policies, bespoke KCs), write a pack in your repo and
+femto will load it alongside the shipped ones.
+
+Create <code class="mono">.femto/packs/&lt;pack-id&gt;/</code> at your repo
+root with the same shape as a shipped pack:
+
+```
+.femto/packs/org-hipaa-access/
+├── pack.json
+├── kcs/
+│   └── <kc-id>.md
+└── tests/
+    └── <test-case-id>.md
+```
+
+Validate the pack before the first session:
+
+```
+bunx femto-validate-pack .femto/packs/org-hipaa-access
+```
+
+Reference the pack id in your <code class="mono">.femto/config.yaml</code>
+the same way you reference shipped packs. Femto's MCP server discovers
+org-local packs automatically when the directory exists.
+
+**Trust boundary.** Org-local packs receive the **structural** Gate 1
+guarantees — no-designed-in-bypass, probe-before-emit, grader-separated —
+but their reliability numbers are not published on femto's hosted
+<a href="/metrics">Metrics</a> page. That surface is operator-curated for
+shipped packs only. You can still run <code class="mono">bunx femto-harness
+run .femto/packs/&lt;pack-id&gt;</code> locally to calibrate against your
+own test cases and publish the report to your internal dashboards.
+
+**ID collision.** If an org-local pack reuses the id of a shipped pack,
+the shipped pack wins. Pick a distinct id (an <code class="mono">org-</code>
+prefix is a useful convention).
+
+See <a href="/concepts#three-content-tiers">Concepts § Three content tiers</a>
+for the design rationale and
+<a href="/contributing#authoring-an-org-local-pack">Contributing § Authoring an org-local pack</a>
+for the full authoring guide.

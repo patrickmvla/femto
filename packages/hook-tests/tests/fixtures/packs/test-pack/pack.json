@@ -1,0 +1,6 @@
+{
+  "id": "test-pack",
+  "version": "0.1.0",
+  "threshold": 0.7,
+  "required_for_gating": ["kc-one"]
+}

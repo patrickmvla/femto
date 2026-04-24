@@ -1,0 +1,39 @@
+{
+  "name": "@femto/mcp-server",
+  "version": "0.1.0",
+  "description": "Femto MCP server (stdio) + embedded HTTP for solo-dev view",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "bin": {
+    "femto-mcp-server": "./src/main.ts"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@femto/pack-schema": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.18.0",
+    "zod": "catalog:",
+    "pino": "^9.5.0",
+    "pino-pretty": "^11.3.0",
+    "yaml": "^2.6.1",
+    "unified": "^11.0.5",
+    "remark-parse": "^11.0.0",
+    "remark-frontmatter": "^5.0.0",
+    "remark-stringify": "^11.0.0"
+  },
+  "devDependencies": {
+    "bun-types": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

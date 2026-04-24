@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "include": ["src/**/*"],
+  "exclude": [
+    "src/solo-dev/dashboard.ts",
+    "src/solo-dev/index.html",
+    "src/solo-dev/styles.css"
+  ]
+}

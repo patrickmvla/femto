@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 480" role="img" aria-label="Femto architecture. Claude Code hosts the femto harness, which layers Content (skill), Probe (MCP server), and Enforcement (hook). Session state lives on disk under .femto/session-id/.">
+  <title>Femto architecture diagram</title>
+  <style>
+    .border { stroke: #2a2a2a; stroke-width: 1; fill: none; }
+    .border-strong { stroke: #404040; stroke-width: 1; fill: none; }
+    .accent { stroke: #ff1493; stroke-width: 1.25; fill: none; }
+    .accent-fill { fill: #ff1493; }
+    .dashed { stroke-dasharray: 5 5; }
+    .label { font-family: ui-monospace, 'SF Mono', monospace; font-size: 11px; fill: #ededed; letter-spacing: 0.12em; text-transform: uppercase; }
+    .label-muted { font-family: ui-monospace, 'SF Mono', monospace; font-size: 10px; fill: #888888; letter-spacing: 0.1em; text-transform: uppercase; }
+    .text { font-family: sans-serif; font-size: 11px; fill: #bdbdbd; }
+    .text-muted { font-family: sans-serif; font-size: 10px; fill: #888888; }
+  </style>
+
+  <!-- Outer: Claude Code -->
+  <rect x="30" y="40" width="620" height="400" rx="8" class="border-strong dashed" />
+  <text x="50" y="32" class="label-muted">Claude Code (host agent)</text>
+
+  <!-- Middle: Femto harness -->
+  <rect x="70" y="80" width="540" height="340" rx="6" class="border-strong" />
+  <text x="90" y="72" class="label">Femto</text>
+
+  <!-- Three inner layers -->
+  <rect x="94" y="110" width="492" height="90" rx="4" class="border" />
+  <text x="114" y="138" class="label">Content</text>
+  <text x="114" y="162" class="text">Skill, Knowledge Components, domain packs</text>
+  <text x="114" y="180" class="text-muted">packs/*/kcs/*.md · per-pack reads and test cases</text>
+
+  <rect x="94" y="210" width="492" height="90" rx="4" class="border" />
+  <text x="114" y="238" class="label">Probe</text>
+  <text x="114" y="262" class="text">MCP server: six tools, Socratic loop, grader dispatch</text>
+  <text x="114" y="280" class="text-muted">stdio transport · per-session state</text>
+
+  <rect x="94" y="310" width="492" height="90" rx="4" class="border" />
+  <text x="114" y="338" class="label">Enforcement</text>
+  <text x="114" y="362" class="text">PreToolUse hook, per-KC threshold check, exit-code-2 gate</text>
+  <text x="114" y="380" class="text-muted">no designed-in bypass · published per-pack rates</text>
+
+  <!-- Sidebar: session state on disk -->
+  <rect x="680" y="80" width="170" height="340" rx="6" class="border dashed" />
+  <text x="765" y="110" text-anchor="middle" class="label">Session State</text>
+  <text x="765" y="134" text-anchor="middle" class="text-muted">(on disk)</text>
+
+  <text x="765" y="172" text-anchor="middle" class="text">.femto/</text>
+  <text x="765" y="188" text-anchor="middle" class="text">  session-id/</text>
+  <text x="765" y="208" text-anchor="middle" class="text-muted">state.json</text>
+  <text x="765" y="224" text-anchor="middle" class="text-muted">probe-log.md</text>
+  <text x="765" y="240" text-anchor="middle" class="text-muted">reads/*.md</text>
+  <text x="765" y="256" text-anchor="middle" class="text-muted">grader.md</text>
+  <text x="765" y="272" text-anchor="middle" class="text-muted">events.jsonl</text>
+
+  <text x="765" y="340" text-anchor="middle" class="label-muted">Files are</text>
+  <text x="765" y="356" text-anchor="middle" class="label-muted">the contract</text>
+  <text x="765" y="384" text-anchor="middle" class="text-muted">reader, probe, grader,</text>
+  <text x="765" y="400" text-anchor="middle" class="text-muted">hook all read + write</text>
+
+  <!-- Connector from Probe layer to Session State -->
+  <line x1="586" y1="255" x2="680" y2="255" class="border-strong dashed" />
+</svg>

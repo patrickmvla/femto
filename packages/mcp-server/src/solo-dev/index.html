@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>femto solo-dev</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">FEMTO</div>
+      <div class="brand-sub">solo-dev view</div>
+      <button id="refresh" type="button" class="ghost-btn">refresh</button>
+    </header>
+
+    <main>
+      <section id="current-session" class="card">
+        <h2 class="section-title">CURRENT SESSION</h2>
+        <div id="current-session-body" class="muted">loading…</div>
+      </section>
+
+      <section id="phase-timeline" class="card">
+        <h2 class="section-title">PHASE TIMELINE</h2>
+        <div id="phase-timeline-body" class="muted">loading…</div>
+      </section>
+
+      <section id="kc-mastery" class="card">
+        <h2 class="section-title">PER-KC MASTERY (CURRENT SESSION)</h2>
+        <div id="kc-mastery-body" class="muted">loading…</div>
+      </section>
+
+      <section id="recent-sessions" class="card">
+        <h2 class="section-title">RECENT SESSIONS</h2>
+        <div id="recent-sessions-body" class="muted">loading…</div>
+      </section>
+
+      <section id="mastery-trends" class="card">
+        <h2 class="section-title">MASTERY TRENDS</h2>
+        <div id="mastery-trends-body" class="muted">loading…</div>
+      </section>
+
+      <section id="cost-summary" class="card">
+        <h2 class="section-title">COST SUMMARY</h2>
+        <div id="cost-summary-body" class="muted">loading…</div>
+        <p class="disclaimer">
+          Estimates only — actual billing on Claude Code subscription.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>localhost only · no auth · refresh to update</span>
+    </footer>
+
+    <script type="module" src="./dashboard.ts"></script>
+  </body>
+</html>

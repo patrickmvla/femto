@@ -1,0 +1,59 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  /** Set to "eager" for above-the-fold (hero) diagrams. Default "lazy". */
+  loading?: "lazy" | "eager";
+  /** Hint browser LCP prioritization; pair with loading="eager" on the hero. */
+  fetchpriority?: "high" | "low" | "auto";
+}
+
+const {
+  src,
+  alt,
+  caption,
+  loading = "lazy",
+  fetchpriority = "auto",
+} = Astro.props;
+---
+
+<figure class="diagram">
+  <Image
+    src={src}
+    alt={alt}
+    loading={loading}
+    decoding="async"
+    fetchpriority={fetchpriority}
+  />
+  {caption && <figcaption class="label-muted">{caption}</figcaption>}
+</figure>
+
+<style>
+  .diagram {
+    margin: var(--space-5) 0;
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-4);
+    background: transparent;
+  }
+
+  .diagram img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .diagram figcaption {
+    margin-top: var(--space-3);
+    font-family: var(--mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fg-muted);
+    text-align: center;
+  }
+</style>

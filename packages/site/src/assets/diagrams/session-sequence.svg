@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 720" role="img" aria-label="Session sequence. Engineer starts a femto session. Reader sub-agents gather reads. Probe runs the Socratic loop until every required KC hits its turn minimum. Grader sub-agent scores. Hook evaluates the verdict at emit-time.">
+  <title>Femto session sequence</title>
+  <style>
+    .border { stroke: #2a2a2a; stroke-width: 1; fill: none; }
+    .border-strong { stroke: #404040; stroke-width: 1; fill: none; }
+    .accent { stroke: #ff1493; stroke-width: 1.25; fill: none; }
+    .accent-fill { fill: #ff1493; }
+    .dashed { stroke-dasharray: 4 4; }
+    .label { font-family: ui-monospace, 'SF Mono', monospace; font-size: 10px; fill: #ededed; letter-spacing: 0.1em; text-transform: uppercase; }
+    .label-muted { font-family: ui-monospace, 'SF Mono', monospace; font-size: 9px; fill: #888888; letter-spacing: 0.08em; text-transform: uppercase; }
+    .label-accent { font-family: ui-monospace, 'SF Mono', monospace; font-size: 9px; fill: #ff1493; letter-spacing: 0.08em; text-transform: uppercase; }
+    .msg { font-family: sans-serif; font-size: 10px; fill: #bdbdbd; }
+    .msg-muted { font-family: sans-serif; font-size: 10px; fill: #888888; font-style: italic; }
+  </style>
+
+  <!-- Actor boxes at top: Engineer / Main Opus / Reader / Probe / Grader / Hook -->
+  <!-- 6 columns; column centers at x = 80, 220, 360, 500, 640, 780 -->
+
+  <rect x="30" y="20" width="100" height="40" rx="4" class="border" />
+  <text x="80" y="45" text-anchor="middle" class="label">Engineer</text>
+
+  <rect x="170" y="20" width="100" height="40" rx="4" class="border" />
+  <text x="220" y="45" text-anchor="middle" class="label">Main Opus</text>
+
+  <rect x="310" y="20" width="100" height="40" rx="4" class="border" />
+  <text x="360" y="45" text-anchor="middle" class="label">Reader</text>
+
+  <rect x="450" y="20" width="100" height="40" rx="4" class="border" />
+  <text x="500" y="45" text-anchor="middle" class="label">Probe (MCP)</text>
+
+  <rect x="590" y="20" width="100" height="40" rx="4" class="border" />
+  <text x="640" y="45" text-anchor="middle" class="label">Grader</text>
+
+  <rect x="730" y="20" width="100" height="40" rx="4" class="border" />
+  <text x="780" y="45" text-anchor="middle" class="label">Hook</text>
+
+  <!-- Lifelines (dashed) -->
+  <line x1="80" y1="60" x2="80" y2="690" class="border dashed" />
+  <line x1="220" y1="60" x2="220" y2="690" class="border dashed" />
+  <line x1="360" y1="60" x2="360" y2="690" class="border dashed" />
+  <line x1="500" y1="60" x2="500" y2="690" class="border dashed" />
+  <line x1="640" y1="60" x2="640" y2="690" class="border dashed" />
+  <line x1="780" y1="60" x2="780" y2="690" class="border dashed" />
+
+  <!-- 1. Engineer -> Main Opus: "help with multi-tenancy code" -->
+  <line x1="80" y1="100" x2="216" y2="100" class="border-strong" />
+  <polygon points="216,100 210,96 210,104" fill="#404040" />
+  <text x="148" y="94" text-anchor="middle" class="msg-muted">prompt</text>
+
+  <!-- 2. Main Opus -> Probe: femto_start_session -->
+  <line x1="220" y1="140" x2="496" y2="140" class="accent" />
+  <polygon points="496,140 490,136 490,144" class="accent-fill" />
+  <text x="358" y="134" text-anchor="middle" class="label-accent">femto_start_session</text>
+
+  <!-- 3. Probe -> Main Opus: required_reads + session_id -->
+  <line x1="500" y1="170" x2="224" y2="170" class="border-strong" />
+  <polygon points="224,170 230,166 230,174" fill="#404040" />
+  <text x="360" y="164" text-anchor="middle" class="msg">session_id + required reads[]</text>
+
+  <!-- 4. Main Opus -> Reader: spawn reader for each required read -->
+  <line x1="220" y1="205" x2="356" y2="205" class="accent" />
+  <polygon points="356,205 350,201 350,209" class="accent-fill" />
+  <text x="288" y="199" text-anchor="middle" class="label-accent">spawn reader</text>
+
+  <!-- 5. Reader -> Probe (disk): writes reads/*.md -->
+  <line x1="360" y1="240" x2="496" y2="240" class="border-strong dashed" />
+  <polygon points="496,240 490,236 490,244" fill="#404040" />
+  <text x="428" y="234" text-anchor="middle" class="msg-muted">writes reads/*.md</text>
+
+  <!-- LOOP box -->
+  <rect x="160" y="275" width="390" height="195" rx="4" class="border-strong dashed" />
+  <text x="178" y="292" class="label-accent">Loop — Until Every Required KC Hits Turn Minimum</text>
+
+  <!-- 6. Main Opus -> Probe: femto_advance_probe -->
+  <line x1="220" y1="320" x2="496" y2="320" class="accent" />
+  <polygon points="496,320 490,316 490,324" class="accent-fill" />
+  <text x="358" y="314" text-anchor="middle" class="label-accent">femto_advance_probe</text>
+
+  <!-- 7. Probe -> Main Opus: kc_content + probe_history -->
+  <line x1="500" y1="350" x2="224" y2="350" class="border-strong" />
+  <polygon points="224,350 230,346 230,354" fill="#404040" />
+  <text x="360" y="344" text-anchor="middle" class="msg">kc_content + history</text>
+
+  <!-- 8. Main Opus -> Engineer: Socratic question -->
+  <line x1="220" y1="385" x2="84" y2="385" class="border-strong" />
+  <polygon points="84,385 90,381 90,389" fill="#404040" />
+  <text x="152" y="379" text-anchor="middle" class="msg-muted">Socratic question</text>
+
+  <!-- 9. Engineer -> Main Opus: answer -->
+  <line x1="80" y1="415" x2="216" y2="415" class="border-strong" />
+  <polygon points="216,415 210,411 210,419" fill="#404040" />
+  <text x="148" y="409" text-anchor="middle" class="msg-muted">answer</text>
+
+  <!-- 10. Main Opus -> Probe: femto_record_probe_turn -->
+  <line x1="220" y1="450" x2="496" y2="450" class="accent" />
+  <polygon points="496,450 490,446 490,454" class="accent-fill" />
+  <text x="358" y="444" text-anchor="middle" class="label-accent">femto_record_probe_turn</text>
+
+  <!-- 11. Main Opus -> Probe: femto_request_grading (after loop exits) -->
+  <line x1="220" y1="505" x2="496" y2="505" class="accent" />
+  <polygon points="496,505 490,501 490,509" class="accent-fill" />
+  <text x="358" y="499" text-anchor="middle" class="label-accent">femto_request_grading</text>
+
+  <!-- 12. Main Opus -> Grader: spawn grader subagent -->
+  <line x1="220" y1="540" x2="636" y2="540" class="accent" />
+  <polygon points="636,540 630,536 630,544" class="accent-fill" />
+  <text x="428" y="534" text-anchor="middle" class="label-accent">spawn grader</text>
+
+  <!-- 13. Grader writes grader.md -->
+  <line x1="640" y1="570" x2="506" y2="570" class="border-strong dashed" />
+  <polygon points="506,570 512,566 512,574" fill="#404040" />
+  <text x="572" y="564" text-anchor="middle" class="msg-muted">writes grader.md</text>
+
+  <!-- 14. Main Opus -> Hook (Edit/Write attempt triggers PreToolUse) -->
+  <line x1="220" y1="610" x2="776" y2="610" class="border-strong" />
+  <polygon points="776,610 770,606 770,614" fill="#404040" />
+  <text x="498" y="604" text-anchor="middle" class="msg-muted">Edit/Write tool attempt → PreToolUse fires</text>
+
+  <!-- 15. Hook evaluates: reads state.json + pack + grader.md -->
+  <line x1="780" y1="645" x2="784" y2="645" class="accent" />
+  <line x1="780" y1="645" x2="780" y2="665" class="accent" />
+  <text x="720" y="638" text-anchor="end" class="label-accent">gate check</text>
+
+  <!-- 16. Hook -> Main Opus: exit 0 (pass) or exit 2 + stderr (block) -->
+  <line x1="780" y1="680" x2="226" y2="680" class="accent" />
+  <polygon points="226,680 232,676 232,684" class="accent-fill" />
+  <text x="502" y="674" text-anchor="middle" class="label-accent">exit 0 (pass) OR exit 2 (block + stderr)</text>
+</svg>

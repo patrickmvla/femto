@@ -1,0 +1,116 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  commands: string[];
+}
+
+const { commands } = Astro.props;
+const fullText = commands.join("\n");
+---
+
+<div class="install-command" data-install-block>
+  <pre data-install-text={fullText}>{commands.join("\n")}</pre>
+  <button
+    type="button"
+    class="install-copy"
+    data-install-copy
+    aria-label="Copy install commands to clipboard"
+    title="Copy"
+  >
+    <Icon name="lucide:copy" class="icon icon-clipboard" />
+    <Icon name="lucide:check" class="icon icon-check" />
+  </button>
+</div>
+
+<script is:inline>
+  (function () {
+    const blocks = document.querySelectorAll("[data-install-block]");
+    blocks.forEach(function (block) {
+      const btn = block.querySelector("[data-install-copy]");
+      const pre = block.querySelector("[data-install-text]");
+      if (!btn || !pre) return;
+      let resetTimer = 0;
+      btn.addEventListener("click", async function () {
+        try {
+          await navigator.clipboard.writeText(pre.dataset.installText || "");
+          block.classList.add("install-command--copied");
+          btn.setAttribute("aria-label", "Copied");
+        } catch (e) {
+          block.classList.add("install-command--failed");
+          btn.setAttribute("aria-label", "Copy failed");
+        }
+        clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(function () {
+          block.classList.remove("install-command--copied");
+          block.classList.remove("install-command--failed");
+          btn.setAttribute("aria-label", "Copy install commands to clipboard");
+        }, 1800);
+      });
+    });
+  })();
+</script>
+
+<style>
+  .install-command {
+    position: relative;
+    margin: var(--space-4) 0;
+  }
+
+  .install-command pre {
+    margin: 0;
+    padding-right: calc(var(--space-4) + 40px);
+  }
+
+  .install-copy {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    border: var(--border-w) solid var(--border);
+    color: var(--fg-muted);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+
+  .install-copy:hover,
+  .install-copy:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent-muted);
+    outline: none;
+  }
+
+  .install-copy .icon {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+
+  .install-copy .icon-check {
+    display: none;
+  }
+
+  .install-command--copied .install-copy {
+    color: var(--accent);
+    border-color: var(--accent-muted);
+  }
+
+  .install-command--copied .install-copy .icon-clipboard {
+    display: none;
+  }
+
+  .install-command--copied .install-copy .icon-check {
+    display: block;
+  }
+
+  .install-command--failed .install-copy {
+    color: var(--danger, #ff5b5b);
+    border-color: var(--danger, #ff5b5b);
+  }
+</style>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" role="img" aria-label="Femto stack: Engineer sends a prompt to Claude Code, which invokes femto's three layers — Skill, MCP server, PreToolUse hook — to gate code emission. Grader verdict feeds back.">
+  <title>Femto stack diagram</title>
+  <style>
+    .border { stroke: #2a2a2a; stroke-width: 1; fill: none; }
+    .border-strong { stroke: #404040; stroke-width: 1; fill: none; }
+    .accent { stroke: #ff1493; stroke-width: 1.25; fill: none; }
+    .accent-fill { fill: #ff1493; }
+    .dashed { stroke-dasharray: 4 4; }
+    .label { font-family: ui-monospace, 'SF Mono', monospace; font-size: 11px; fill: #ededed; letter-spacing: 0.12em; text-transform: uppercase; }
+    .label-muted { font-family: ui-monospace, 'SF Mono', monospace; font-size: 10px; fill: #888888; letter-spacing: 0.1em; text-transform: uppercase; }
+    .label-accent { font-family: ui-monospace, 'SF Mono', monospace; font-size: 10px; fill: #ff1493; letter-spacing: 0.1em; text-transform: uppercase; }
+    .text { font-family: sans-serif; font-size: 11px; fill: #bdbdbd; }
+  </style>
+
+  <!-- Engineer -->
+  <rect x="20" y="110" width="120" height="72" rx="4" class="border" />
+  <text x="80" y="152" text-anchor="middle" class="label">Engineer</text>
+
+  <!-- Arrow Engineer -> Femto -->
+  <line x1="140" y1="146" x2="196" y2="146" class="accent" />
+  <polygon points="196,146 190,142 190,150" class="accent-fill" />
+
+  <!-- Femto outer box (dashed, conceptual grouping) -->
+  <rect x="200" y="60" width="340" height="180" rx="6" class="border-strong dashed" />
+  <text x="370" y="52" text-anchor="middle" class="label-accent">Femto</text>
+
+  <!-- Skill / MCP / Hook inner boxes -->
+  <rect x="218" y="92" width="94" height="128" rx="4" class="border" />
+  <text x="265" y="124" text-anchor="middle" class="label">Skill</text>
+  <text x="265" y="168" text-anchor="middle" class="text">content</text>
+  <text x="265" y="186" text-anchor="middle" class="text">pack</text>
+
+  <rect x="322" y="92" width="94" height="128" rx="4" class="border" />
+  <text x="369" y="124" text-anchor="middle" class="label">MCP</text>
+  <text x="369" y="168" text-anchor="middle" class="text">Socratic</text>
+  <text x="369" y="186" text-anchor="middle" class="text">probe</text>
+
+  <rect x="426" y="92" width="94" height="128" rx="4" class="border" />
+  <text x="473" y="124" text-anchor="middle" class="label">Hook</text>
+  <text x="473" y="168" text-anchor="middle" class="text">PreToolUse</text>
+  <text x="473" y="186" text-anchor="middle" class="text">gate</text>
+
+  <!-- Arrow Femto -> Claude Code -->
+  <line x1="540" y1="146" x2="600" y2="146" class="accent" />
+  <polygon points="600,146 594,142 594,150" class="accent-fill" />
+
+  <!-- Claude Code -->
+  <rect x="604" y="110" width="140" height="72" rx="4" class="border" />
+  <text x="674" y="144" text-anchor="middle" class="label">Claude Code</text>
+  <text x="674" y="164" text-anchor="middle" class="text">(host agent)</text>
+
+  <!-- Arrow Claude Code -> Output -->
+  <line x1="744" y1="146" x2="800" y2="146" class="accent" />
+  <polygon points="800,146 794,142 794,150" class="accent-fill" />
+
+  <!-- Output -->
+  <rect x="804" y="110" width="68" height="72" rx="4" class="border" />
+  <text x="838" y="152" text-anchor="middle" class="label">Emit</text>
+
+  <!-- Feedback loop: Hook grader verdict back to Skill -->
+  <path d="M 473 220 Q 473 268 265 268 Q 265 248 265 240" fill="none" class="border-strong dashed" />
+  <polygon points="265,224 261,230 269,230" fill="#404040" />
+  <text x="370" y="284" text-anchor="middle" class="label-muted">Grader verdict — gate decision</text>
+</svg>

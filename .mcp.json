@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "femto": {
+      "command": "bun",
+      "args": [
+        "run",
+        "${CLAUDE_PLUGIN_ROOT}/packages/mcp-server/src/main.ts"
+      ],
+      "env": {
+        "FEMTO_SOLO_DEV_PORT": "${user_config.solo_dev_port}",
+        "FEMTO_SESSION_RETENTION_DAYS": "${user_config.session_retention_days}",
+        "FEMTO_PROBE_IDLE_TIMEOUT_MINUTES": "${user_config.probe_idle_timeout_minutes}",
+        "FEMTO_PLUGIN_VERSION": "0.1.0",
+        "FEMTO_PACKS_ROOT": "${CLAUDE_PLUGIN_ROOT}/packs",
+        "FEMTO_PLUGIN_DATA": "${CLAUDE_PLUGIN_DATA}"
+      }
+    }
+  }
+}

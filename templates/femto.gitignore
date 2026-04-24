@@ -1,0 +1,4 @@
+# femto session state — local-only, regenerated per session.
+# Append this snippet to your project's .gitignore:
+#   cat <plugin-root>/templates/femto.gitignore >> .gitignore
+.femto/

@@ -1,0 +1,23 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.bun-cache/
+.DS_Store
+*.log
+.env
+.env.local
+
+# Claude Code operator-local config. `.claude/settings.local.json` holds
+# per-machine hook paths; `.claude/commands/` here are Bocek primitives
+# that resolve against ~/.bocek/. Contributors will have their own.
+.claude/
+
+# Bocek working directory (mode + state.md + vault) is operator-local
+# design scratch. Kept locally but not published to origin — vault
+# decisions that matter for adopters are already referenced from code
+# comments; the raw vault is ours to edit freely.
+.bocek/
+
+# Harness outputs are operator-local. To publish a report for the metrics
+# page, explicitly `git add -f packs/<pack-id>/.harness/report.json`.
+packs/*/.harness/

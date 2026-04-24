@@ -1,0 +1,60 @@
+{
+  "id": "multi-tenancy",
+  "version": "0.1.0",
+  "measurement_version": 0,
+  "pack_schema": "^1.0.0",
+  "status": "alpha",
+  "kcs": ["row-level-security", "tenant-scoping"],
+  "required_for_gating": ["row-level-security"],
+  "threshold": 0.6,
+  "probe_config": {
+    "default_min_turns_per_kc": 2,
+    "per_kc_overrides": {}
+  },
+  "reads": [
+    {
+      "id": "schema",
+      "required": true,
+      "description": "Extract tenant-scoped table definitions and their column structure.",
+      "mission": "Search the codebase for PostgreSQL CREATE TABLE statements that look tenant-scoped (tables referencing a tenant id column, foreign keys to a tenants table, or names matching common tenant patterns). For each table, record the name, the tenant-id column if present, and the file:line source. Write findings to the specified output path as a markdown file with a '# Tables' section followed by one bullet per table with an inline markdown citation to the defining source.",
+      "model": "haiku",
+      "output_schema": {
+        "required_sections": ["Tables"],
+        "min_length_chars": 80,
+        "require_source_citations": true
+      }
+    },
+    {
+      "id": "rls-policies",
+      "required": true,
+      "description": "Extract CREATE POLICY and ALTER TABLE ... ROW LEVEL SECURITY statements for tenant-scoped tables.",
+      "mission": "Search the codebase for PostgreSQL CREATE POLICY statements, ALTER TABLE ... ENABLE ROW LEVEL SECURITY, and ALTER TABLE ... FORCE ROW LEVEL SECURITY. Record the target table, policy name, USING clause, WITH CHECK clause if present, and source file:line. Call out tables where ENABLE is present but FORCE is absent. Write findings to the specified output path as a markdown file with '# Policies' section containing one bullet per policy with inline markdown citations to defining sources.",
+      "model": "haiku",
+      "output_schema": {
+        "required_sections": ["Policies"],
+        "min_length_chars": 80,
+        "require_source_citations": true
+      }
+    },
+    {
+      "id": "session-binding",
+      "required": true,
+      "description": "Extract how the application binds a tenant id to the database session.",
+      "mission": "Search the codebase for SET LOCAL statements, middleware that sets tenant session variables, or connection-pool hooks. Record the mechanism used and its call sites. Flag connection-pool reuse without RESET or per-query SET LOCAL as a risk. Write findings to the specified output path as a markdown file with '# Session binding' section and inline markdown citations for each call site.",
+      "model": "haiku",
+      "output_schema": {
+        "required_sections": ["Session binding"],
+        "min_length_chars": 80,
+        "require_source_citations": true
+      }
+    },
+    {
+      "id": "error-logs",
+      "required": false,
+      "description": "Parse error logs when provided in problem_context.",
+      "mission": "If the engineer's problem_context pasted or referenced log output (stack traces, PostgreSQL error messages), parse it and summarize any errors relevant to tenant isolation — especially RLS policy violations, permission denied, missing tenant session variables, or connection pool errors. If no logs are present, write a short note 'No logs provided.' to the output file.",
+      "model": "haiku",
+      "output_schema": {}
+    }
+  ]
+}

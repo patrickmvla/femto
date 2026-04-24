@@ -1,0 +1,180 @@
+---
+title: Concepts
+description: Knowledge components, the Socratic probe, and Gate 1 strong-with-transparency.
+---
+
+import Diagram from "../components/Diagram.astro";
+import knowledgeBoundary from "../assets/diagrams/knowledge-boundary.svg";
+import architecture from "../assets/diagrams/architecture.svg";
+
+# Concepts
+
+<Diagram
+  src={knowledgeBoundary}
+  alt="Knowledge boundary. Top: Claude's training data — generic patterns, public docs, common code — does not contain your tenant model, your policies, or your failure modes. Three cards below show examples: tenant invariants, RLS policies, org-specific failure modes. Femto encodes these as Knowledge Components."
+  caption="Femto fills the gap between Claude's training data and your domain"
+  loading="eager"
+  fetchpriority="high"
+/>
+
+## Knowledge Components
+
+A Knowledge Component (**KC**) is the unit of domain knowledge femto reasons
+about. The structure is deliberately narrow so contributors write KCs in
+the same shape and the probe / grader can consume them uniformly.
+
+Every KC is a markdown file with six required sections:
+
+<div class="grid cards">
+  <div class="card">
+    <span class="tag">CONCEPT</span>
+    <p>What the thing is, in domain terms. No code yet.</p>
+  </div>
+  <div class="card">
+    <span class="tag">INVARIANTS</span>
+    <p>What must be true for the concept to hold. The load-bearing
+    properties the engineer has to preserve.</p>
+  </div>
+  <div class="card">
+    <span class="tag">MECHANISMS</span>
+    <p>How specific technologies implement it. PostgreSQL RLS, Supabase
+    Auth, middleware patterns, etc.</p>
+  </div>
+  <div class="card">
+    <span class="tag">COMMON FAILURES</span>
+    <p>How it breaks in the wild. Named failure-mode patterns, not just
+    "be careful."</p>
+  </div>
+  <div class="card">
+    <span class="tag">DIAGNOSTIC HEURISTICS</span>
+    <p>What an expert looks for when troubleshooting. The hardest field
+    to write and the one that carries most of the probe's signal.</p>
+  </div>
+  <div class="card">
+    <span class="tag">CITATIONS</span>
+    <p>An authoritative source per claim — RFC, vendor doc, OWASP cheat
+    sheet, peer-reviewed reference. Every bullet carries its own link;
+    unsourced assertions fail schema validation.</p>
+  </div>
+</div>
+
+Packs group related KCs (e.g., the `multi-tenancy` pack ships
+`row-level-security` and `tenant-scoping`) and declare which KCs gate
+code emission via `required_for_gating`.
+
+## The Socratic probe
+
+The probe is **pre-emission**: it happens before the agent can edit or
+write. The engineer — not the agent — specifies the fix at domain level.
+The probe keeps asking even on correct answers until every required KC
+has hit its per-KC turn minimum.
+
+The terminator is a **checklist**, not an LLM verdict. "The grader is
+satisfied" does not end the probe on its own; "every required KC has
+been touched enough times" does. That keeps the probe from drifting into
+single-mechanism gaming via framing attacks on the grader.
+
+## Probe, grader, and hook are separated
+
+<Diagram
+  src={architecture}
+  alt="Femto architecture. Claude Code (outer dashed box) hosts the femto harness. Inside femto: three stacked layers — Content (skill, KCs, packs), Probe (MCP server, six tools, Socratic loop), Enforcement (PreToolUse hook, per-KC threshold check). A sidebar shows session state on disk under .femto/session-id/ — state.json, probe-log.md, reads, grader.md, events.jsonl. Files are the contract between layers."
+  caption="Three layers, one file-based session state, no designed-in bypass"
+/>
+
+Three roles, three separate contexts — bridged only by files on disk:
+
+- The **probe** (MCP server) drives the dialogue, tracks coverage, and
+  serializes turns to `probe-log.md`. It does not decide mastery.
+- The **grader** (separate subagent, different model) reads the serialized
+  log plus the reads and writes `grader.md`. It never sees live dialogue
+  state; it cannot be talked into a higher score mid-turn.
+- The **hook** (PreToolUse) reads `grader.md` from disk and checks per-KC
+  mastery against the pack threshold. It does not call an LLM. The
+  emit-time decision is a file-system read, not a model prediction.
+
+Files are the contract between layers. If any single layer is compromised
+or lies, the artifacts on disk still tell the truth — and every session
+ships `events.jsonl` as an append-only audit log.
+
+## Three content tiers
+
+Femto's content lives in three tiers with distinct authorship and trust
+models. The middle tier is what you see on the <a href="/packs">Packs</a>
+page; the outer tiers matter for real adoption.
+
+<div class="grid cards">
+  <div class="card">
+    <span class="tag">LIBRARY-DOCS TIER</span>
+    <p>Library-shipped docs (<code>llms.txt</code>, bundled markdown) —
+    Next.js, Auth0, Clerk, Supabase, Stripe, Better Auth. Femto orchestrates
+    these on demand; it does not bundle or rehost them.</p>
+  </div>
+  <div class="card">
+    <span class="tag accent">CONCEPT-KC TIER (shipped)</span>
+    <p>Packs shipped with femto under <code>packs/*/</code>. Operator-curated,
+    community-PR-extended, harness-calibrated, reliability published on
+    <a href="/metrics">Metrics</a>. Gate 1 strong-with-transparency in full.</p>
+  </div>
+  <div class="card">
+    <span class="tag">ORG-SPECIFIC TIER (your repo)</span>
+    <p>Packs authored in the adopter's own repository at
+    <code>.femto/packs/*/</code>. Same schema, same structural enforcement —
+    but the adopter owns the content, calibration, and trust boundary. No
+    public reliability claim from femto for these packs.</p>
+  </div>
+</div>
+
+On session start the MCP server walks shipped packs first and org-local
+packs second. On id collision, shipped wins — an org-local pack cannot
+shadow a shipped one by reusing its id. Events log the source of every
+loaded pack so the trust boundary is visible in
+<code>events.jsonl</code>.
+
+For compliance-grade work (HIPAA, PCI, SOC2, NIST SP800 controls,
+internal engineering policies), this is the path: write the KCs against
+the pack schema, commit them under your repo's <code>.femto/packs/</code>,
+and femto's probe → grader → hook loop runs over your content exactly as
+it does over shipped packs. See <a href="/contributing#authoring-an-org-local-pack">Contributing</a>
+for the authoring walkthrough.
+
+## Gate 1 — strong with transparency
+
+Femto does not claim guaranteed understanding. Three readings of that
+commitment were on the table:
+
+<ol>
+  <li>
+    <strong>Strict as guarantee.</strong> Provably zero bypass, zero false
+    passes. Unbuildable at current state-of-art — best published LLM-based
+    mastery detection sits around 76% AUC. Delivering a guarantee requires
+    either a trick definition of "understanding" or research beyond what
+    shipped tooling can honestly promise.
+  </li>
+  <li>
+    <strong>Strict as design discipline.</strong> No bypass, stacked
+    mechanisms, residual unmeasured. Ships as product but the claim is
+    unfalsifiable from outside — adopters can't audit it.
+  </li>
+  <li>
+    <strong>Strong with transparency.</strong> No designed-in bypass,
+    stacked mechanisms, <em>residual rate measured and published per
+    domain.</em> Ships as product with real artifacts — harness, test
+    cases, numbers — that adopters and regulators can inspect and
+    replicate. This is what femto commits to.
+  </li>
+</ol>
+
+Concretely that means every pack has a harness (test cases with
+held-out ground truth), a published AUC / FPR / TPR, and disclosure
+labels sitting next to every number telling you whether the measurement
+was harness-path (synthetic or empty reads, delegated grader) or
+production-path. Uncalibrated packs appear on the metrics page with an
+explicit `not_yet_published` tag rather than an elided zero.
+
+## Further reading
+
+- <a href="/metrics">Metrics</a> — current per-pack numbers.
+- <a href="/packs">Packs</a> — shipped packs and their maturity tier.
+- <a href="/contributing">Contributing</a> — KC schema and test-case contribution guide.
+- <a href="https://github.com/patrickmvla/femto/blob/main/docs/calibration.md">docs/calibration.md</a> — full harness run-flow and the three mandatory disclosure conditions.

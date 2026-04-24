@@ -1,0 +1,34 @@
+{
+  "name": "@femto/harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pack calibration harness: runs the femto grader against a pack's test cases, computes AUC/FPR/TPR, selects ROC operating point.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "bin": {
+    "femto-harness": "./src/cli.ts"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@femto/pack-schema": "workspace:*",
+    "@femto/mcp-server": "workspace:*",
+    "zod": "catalog:",
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "bun-types": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

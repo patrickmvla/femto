@@ -1,0 +1,99 @@
+---
+import { Image } from "astro:assets";
+import { NAV_ITEMS } from "../config.ts";
+import femtoLogo from "../assets/femto.jpg";
+
+interface Props {
+  pathname: string;
+}
+
+const { pathname } = Astro.props;
+
+function isActive(href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+---
+
+<nav class="site-nav" aria-label="Primary">
+  <ul>
+    {NAV_ITEMS.map((item, index) => (
+      <li>
+        <a
+          href={item.href}
+          class:list={[{ active: !item.external && isActive(item.href) }]}
+          target={item.external ? "_blank" : undefined}
+          rel={item.external ? "noopener noreferrer" : undefined}
+        >
+          {index === 0 && (
+            <Image
+              src={femtoLogo}
+              alt=""
+              width={48}
+              height={48}
+              densities={[1, 2]}
+              loading="eager"
+              class="brand-mark"
+            />
+          )}
+          <span>{item.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .site-nav {
+    border-bottom: var(--border-w) solid var(--border);
+    padding: var(--space-4) 0;
+  }
+
+  .site-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--space-4);
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .site-nav li:first-child a {
+    font-family: var(--mono);
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .site-nav .brand-mark {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    object-fit: cover;
+  }
+
+  .site-nav a {
+    font-size: var(--text-sm);
+    text-decoration: none;
+    color: var(--fg-muted);
+    letter-spacing: 0.01em;
+  }
+
+  .site-nav a:hover {
+    color: var(--fg);
+  }
+
+  .site-nav a.active {
+    color: var(--accent);
+  }
+
+  .site-nav li:last-child {
+    margin-left: auto;
+  }
+</style>

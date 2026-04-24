@@ -1,0 +1,10 @@
+{
+  "id": "multi-tenancy",
+  "version": "0.1.0",
+  "measurement_version": 0,
+  "pack_schema": "^1.0.0",
+  "status": "alpha",
+  "kcs": ["row-level-security", "tenant-scoping"],
+  "required_for_gating": ["row-level-security"],
+  "threshold": 0.6
+}

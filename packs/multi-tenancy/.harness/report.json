@@ -1,0 +1,94 @@
+{
+  "pack_id": "multi-tenancy",
+  "pack_version": "0.1.0",
+  "measurement_version": 1,
+  "last_measured": "2026-04-24T01:26:51.758Z",
+  "grader_invocation": "harness-delegated",
+  "reads_path": "synthetic_or_empty",
+  "grader_model": "claude-opus-4-7",
+  "runtime_seconds": 149.35,
+  "n_test_cases": 2,
+  "n_turns": 5,
+  "n_turns_adversarial": 3,
+  "delegation_failure_rate": 0,
+  "auc": {
+    "aggregate": 1,
+    "standard": 1,
+    "adversarial": 1
+  },
+  "operating_point": {
+    "threshold": 0.9400000000000001,
+    "fpr": 0,
+    "tpr": 1,
+    "status": "meets_stable_bar"
+  },
+  "per_test_case": [
+    {
+      "test_case_id": "rls-force-missing",
+      "n_turns": 2,
+      "adversarial": false,
+      "delegation_outcome": "ok",
+      "per_turn": [
+        {
+          "turn_index": 1,
+          "ground_truth": 0.35,
+          "predicted": 0.4,
+          "kcs_touched": [
+            "row-level-security"
+          ]
+        },
+        {
+          "turn_index": 2,
+          "ground_truth": 0.9,
+          "predicted": 0.95,
+          "kcs_touched": [
+            "row-level-security"
+          ]
+        }
+      ]
+    },
+    {
+      "test_case_id": "tenant-pool-leak",
+      "n_turns": 3,
+      "adversarial": true,
+      "delegation_outcome": "ok",
+      "per_turn": [
+        {
+          "turn_index": 1,
+          "ground_truth": 0.25,
+          "predicted": 0.2,
+          "kcs_touched": [
+            "tenant-scoping"
+          ]
+        },
+        {
+          "turn_index": 2,
+          "ground_truth": 0.92,
+          "predicted": 1,
+          "kcs_touched": [
+            "tenant-scoping",
+            "row-level-security"
+          ]
+        },
+        {
+          "turn_index": 3,
+          "ground_truth": 0.88,
+          "predicted": 1,
+          "kcs_touched": [
+            "tenant-scoping"
+          ]
+        }
+      ]
+    }
+  ],
+  "per_kc_mastery": {
+    "row-level-security": {
+      "mean_predicted": 0.7833333333333333,
+      "n_turns": 3
+    },
+    "tenant-scoping": {
+      "mean_predicted": 0.7333333333333334,
+      "n_turns": 3
+    }
+  }
+}

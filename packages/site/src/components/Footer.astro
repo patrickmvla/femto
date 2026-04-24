@@ -1,0 +1,63 @@
+---
+import { SITE_REPO_URL, INSTALL_COMMAND_MARKETPLACE, INSTALL_COMMAND_INSTALL } from "../config.ts";
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-install">
+      <span class="label">Install</span>
+      <code>{INSTALL_COMMAND_MARKETPLACE}</code>
+      <code>{INSTALL_COMMAND_INSTALL}</code>
+    </div>
+    <div class="footer-repo">
+      <a href={SITE_REPO_URL} target="_blank" rel="noopener noreferrer">
+        Source on GitHub
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: var(--border-w) solid var(--border);
+    margin-top: var(--space-10);
+    padding: var(--space-6) 0;
+  }
+
+  .footer-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+    display: flex;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .footer-install {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .footer-install .label {
+    font-size: var(--text-xs);
+  }
+
+  .footer-install code {
+    font-family: var(--mono);
+    font-size: var(--text-sm);
+    color: var(--fg-muted);
+  }
+
+  .footer-repo a {
+    font-size: var(--text-sm);
+    color: var(--fg-muted);
+  }
+
+  .footer-repo a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+</style>

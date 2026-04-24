@@ -1,0 +1,100 @@
+---
+title: femto
+description: Socratic pre-emission gating layer for AI coding agents.
+---
+
+import Diagram from "../components/Diagram.astro";
+import InstallCommand from "../components/InstallCommand.astro";
+import { INSTALL_COMMANDS } from "../config.ts";
+import landingStack from "../assets/diagrams/landing-stack.svg";
+
+# femto
+
+<p class="muted">
+  A Claude Code plugin that forces an AI coding agent to demonstrate
+  domain-specific mastery — via a Socratic probe graded by a separate
+  model — before it is permitted to emit code against the gated domain.
+</p>
+
+<Diagram
+  src={landingStack}
+  alt="Femto stack: Engineer → Claude Code → Femto (Skill / MCP / Hook) → Output. Grader verdict feeds back into the gate."
+  caption="Femto layers between the engineer and emit"
+  loading="eager"
+  fetchpriority="high"
+/>
+
+## What it is
+
+Femto is a layer, not an agent. You still open Claude Code. Femto loads into
+it and activates on repos that opt in. It ships as three parts working
+together:
+
+<div class="grid cards">
+  <div class="card">
+    <span class="tag">CONTENT</span>
+    <p>Domain <strong>packs</strong> — markdown files defining Knowledge Components
+    (KCs) with invariants, mechanisms, common failures, diagnostic heuristics,
+    and per-bullet authoritative citations.</p>
+  </div>
+  <div class="card">
+    <span class="tag">PROBE</span>
+    <p>An <strong>MCP server</strong> that runs a Socratic probe as a multi-turn
+    dialogue, tracks per-KC coverage, and delegates grading to a separate
+    subagent so the probe and the grader are never the same model in the same
+    turn.</p>
+  </div>
+  <div class="card">
+    <span class="tag">ENFORCEMENT</span>
+    <p>A <strong>PreToolUse hook</strong> that inspects session state and blocks
+    <code>Edit</code> / <code>Write</code> / <code>Bash</code> when the gate is
+    not yet satisfied. Deterministic — independent of the agent's compliance
+    with skill instructions.</p>
+  </div>
+</div>
+
+## Who it's for
+
+Work where the stakes justify the friction: multi-tenancy, authentication,
+data handling, safety-adjacent systems, onboarding to unfamiliar domains.
+For compliance-grade work (HIPAA / PCI / SOC2 / NIST controls, internal
+policies), femto composes with packs your org authors in its own repo —
+see the <a href="/concepts#three-content-tiers">three content tiers</a>.
+Femto is explicitly **not** for high-time-pressure emergencies — the
+incentive gradient points at disconnection and the org will not mandate
+the tool under those conditions.
+
+## The commitment — strong with transparency
+
+Femto does not claim guaranteed understanding. It commits to:
+
+- **No designed-in bypass.** No skip-pedagogy toggle, no "I'm an expert"
+  mode.
+- **Stacked grading signals.** The grader is a separate subagent on a
+  different model from the probe; the hook reads `grader.md` directly from
+  disk rather than trusting the probe's own summary.
+- **Measured, published per-domain false-pass rate.** Every pack ships with
+  a harness, test cases, and numbers (AUC / FPR / TPR) you can inspect and
+  replicate. See <a href="/metrics">Metrics</a>.
+- **No "guaranteed understanding" language.** Bounded probability, not
+  absolute.
+
+A pack is marked `alpha` until its harness meets a minimum size and fidelity
+spot-check against real sessions. Until then its published numbers are
+labeled `not_yet_published`.
+
+## Install
+
+<InstallCommand commands={INSTALL_COMMANDS} />
+
+Opt-in per repo by committing a `.femto/config.yaml`. Disabling femto on a
+repo requires a committed config change, visible in code review — an
+individual engineer under deadline pressure cannot silently disconnect it.
+
+## Read next
+
+- <a href="/quickstart">Quickstart</a> — walk through one multi-tenancy session end to end.
+- <a href="/concepts">Concepts</a> — the KC model, the Socratic probe, the Gate 1 reading.
+- <a href="/packs">Packs</a> — shipped domain packs and their maturity status.
+- <a href="/metrics">Metrics</a> — per-pack reliability numbers with disclosure labels.
+- <a href="/contributing">Contributing</a> — PR a new pack, add KCs, submit test cases.

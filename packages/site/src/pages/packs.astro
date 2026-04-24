@@ -1,0 +1,185 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { loadAllPacks } from "../lib/load-packs.ts";
+import { loadAllReports } from "../lib/load-reports.ts";
+import { SITE_REPO_URL } from "../config.ts";
+
+const packs = loadAllPacks();
+
+// Sort stable-first, then alpha, alphabetical within each group.
+const STATUS_ORDER: Record<string, number> = { stable: 0, alpha: 1 };
+packs.sort((a, b) => {
+  const da = STATUS_ORDER[a.pack.status] ?? 99;
+  const db = STATUS_ORDER[b.pack.status] ?? 99;
+  if (da !== db) return da - db;
+  return a.id.localeCompare(b.id);
+});
+
+const reports = loadAllReports(packs.map((p) => p.id));
+
+// Match the metrics page's thin-sample floor so the two pages agree.
+const THIN_SAMPLE_FLOOR = 30;
+
+function oneLineSummary(report: ReturnType<typeof reports.get>): string {
+  if (!report) return "Not yet calibrated. See metrics page for disclosure.";
+  const auc = report.auc.aggregate === null ? "—" : report.auc.aggregate.toFixed(2);
+  const op = report.operating_point;
+  if (!op) {
+    return `AUC ${auc} (n=${report.n_turns}) · operating point not available`;
+  }
+  return `AUC ${auc} (n=${report.n_turns}) · FPR ${op.fpr.toFixed(2)} · TPR ${op.tpr.toFixed(2)}`;
+}
+---
+
+<PageLayout title="Packs" description="Domain-specific content packs shipped with femto.">
+  <header>
+    <h1>Packs</h1>
+    <p class="muted">
+      Each pack encodes a set of knowledge components (KCs) for a domain. A
+      session against a pack probes the engineer on the pack's required KCs
+      and blocks code emission until the grader verdicts clear the pack's
+      calibrated threshold. Source for all packs lives in the repo under
+      <code>packs/</code>.
+    </p>
+  </header>
+
+  <aside class="legend" aria-label="Legend">
+    <span class="legend-label">Legend</span>
+    <span class="tag accent">stable</span> promotion-gated on spot-check + harness floor.
+    <span class="tag muted">alpha</span> preliminary; numbers may move.
+    <span class="tag muted">thin sample</span> fewer than {THIN_SAMPLE_FLOOR} turns.
+    <span class="tag accent">required</span> KC must clear the pack's threshold to emit.
+  </aside>
+
+  {packs.length === 0 ? (
+    <p class="muted">No packs found.</p>
+  ) : (
+    <div class="grid cards pack-grid">
+      {packs.map((loaded) => {
+        const pack = loaded.pack;
+        const report = reports.get(loaded.id) ?? null;
+        const statusClass = pack.status === "stable" ? "tag accent" : "tag muted";
+        // Version / last-measured displayed here derive from the report
+        // (the per-run authoritative source). pack.json's measurement_version
+        // is only bumped by `calibrate` and is the contract record, not the
+        // display value — a plain `run` then shows up here immediately.
+        const displayedVersion = report
+          ? `measurement v${report.measurement_version}`
+          : `measurement v${pack.measurement_version}`;
+        const displayedMeasuredAt = report
+          ? `measured ${report.last_measured.slice(0, 10)}`
+          : pack.last_measured
+            ? `measured ${pack.last_measured}`
+            : null;
+        const requiredSet = new Set(pack.required_for_gating);
+        const thin = report !== null && report.n_turns > 0 && report.n_turns < THIN_SAMPLE_FLOOR;
+        return (
+          <article class="card pack-card">
+            <div class="card-top">
+              <span class="label accent">{pack.id.toUpperCase()}</span>
+              <span class={statusClass}>{pack.status}</span>
+            </div>
+
+            <div class="pack-meta muted">
+              <span>v{pack.version}</span>
+              <span class="mono dim">{displayedVersion}</span>
+              {displayedMeasuredAt ? (
+                <span class="mono dim">{displayedMeasuredAt}</span>
+              ) : (
+                <span class="dim">never measured</span>
+              )}
+            </div>
+
+            <div class="kc-list" data-testid="kc-list" aria-label="Knowledge components in this pack">
+              {pack.kcs.map((kcId) => (
+                <span class={requiredSet.has(kcId) ? "tag accent" : "tag muted"}>
+                  {kcId.toUpperCase()}
+                </span>
+              ))}
+            </div>
+
+            <p class="kc-summary mono dim" data-testid="kc-summary">
+              {pack.kcs.length} KC{pack.kcs.length === 1 ? "" : "s"} ·
+              {" "}{pack.required_for_gating.length} required ·
+              {" "}threshold {pack.threshold}
+            </p>
+
+            <p class={report ? "summary-line" : "summary-line muted"}>
+              {oneLineSummary(report)}
+              {thin && (<>{" "}<span class="tag muted">thin sample</span></>)}
+            </p>
+
+            <div class="pack-links">
+              <a href={`${SITE_REPO_URL}/tree/main/${loaded.repoPath}`} target="_blank" rel="noopener noreferrer">
+                Source
+              </a>
+              <a href={`/metrics#${loaded.id}`}>Metrics</a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  )}
+</PageLayout>
+
+<style>
+  .legend {
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-3) var(--space-4);
+    margin: var(--space-5) 0;
+    font-size: var(--text-sm);
+    color: var(--fg-muted);
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .legend .legend-label {
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: var(--text-xs);
+    color: var(--fg-dim);
+    margin-right: var(--space-2);
+  }
+  .pack-grid {
+    margin-top: var(--space-5);
+  }
+  .pack-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .pack-meta {
+    display: flex;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+  .pack-meta > * + * {
+    margin-left: 0;
+  }
+  .kc-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .kc-summary {
+    margin: 0;
+  }
+  .summary-line {
+    margin: 0;
+  }
+  .pack-links {
+    display: flex;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    margin-top: auto;
+  }
+</style>

@@ -1,0 +1,15 @@
+{
+  "name": "femto-marketplace",
+  "owner": {
+    "name": "Patrick Mvula",
+    "email": "mvlapatrick@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "femto",
+      "source": "./",
+      "description": "Socratic pre-emission gating layer for AI coding agents. Skill + MCP server + PreToolUse hook deliver Gate 1 strong-with-transparency enforcement over domain-specific Knowledge Components.",
+      "version": "0.1.0"
+    }
+  ]
+}

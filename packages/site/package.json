@@ -1,0 +1,29 @@
+{
+  "name": "@femto/site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Public 6-page site for femto: landing, quickstart, concepts, pack catalog, metrics, contributing.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "typecheck": "astro check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^5.0.0",
+    "@femto/harness": "workspace:*",
+    "@femto/pack-schema": "workspace:*",
+    "@iconify-json/lucide": "^1.2.102",
+    "astro": "^5.0.0",
+    "astro-icon": "^1.1.5",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
